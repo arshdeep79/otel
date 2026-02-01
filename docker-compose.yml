@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
+    command: [ "--config=/etc/otel-collector.yaml" ]
+    volumes:
+      - ./otel-collector.yaml:/etc/otel-collector.yaml
+    ports:
+      - "4318:4318" # OTLP HTTP (browser-friendly)
+      - "4317:4317" # OTLP gRPC (optional)
+    depends_on:
+      - jaeger
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.55
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "14250:14250" # gRPC ingest
+      # No need to expose OTLP ports on host as they're used internally
